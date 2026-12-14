@@ -1,38 +1,77 @@
-# WePlay WM EX5 CarPlay receiver · diplay-wm
+# WePlay · Dual-screen CarPlay for the WM EX5
 
-[简体中文](README.md) · [English](README.en.md)
+[简体中文](README.md) · English
 
-A DiPlay Legacy Android variant adapted for a 2019 WM Motor EX5 head unit running Android 6.0.1. It supports the center display and instrument-cluster map, with existing audio, USB, wireless and low-latency changes preserved.
+WePlay displays CarPlay on the center screen and a navigation map on the instrument cluster of the **2019 WM Motor EX5**. It targets the Android 6.0.1 (API 23) head unit and uses its TI hardware decoder for H.264 video.
 
-[Download the perf30 test APK](https://github.com/naojiren/diplay-wm/releases/tag/v0.2.17-wm-perf30-key-repeat) · [Releases](https://github.com/naojiren/diplay-wm/releases) · [Issues](https://github.com/naojiren/diplay-wm/issues)
+**[Download WePlay perf46 APK](https://github.com/naojiren/diplay-wm/releases/download/v0.2.17-wm-perf44/WePlay-perf46-update-tls-armv7.apk)** · [Latest release](https://github.com/naojiren/diplay-wm/releases/latest) · [All releases](https://github.com/naojiren/diplay-wm/releases) · [Report an issue](https://github.com/naojiren/diplay-wm/issues)
 
-Install on the head unit, not the iPhone. The current source and test APK are **WePlay perf30 ARMv7**, version code **74**, package **com.shihab.diplay.wmex5**, with the owner's selected icon 5.
+Install the APK on the **head unit**. The ARMv7 package is about 12.3 MiB, with version code `90` and package ID `com.shihab.diplay.wmex5`. The release retains the tag `v0.2.17-wm-perf44` and now serves the **perf46** APK. The instructions below describe that APK.
 
-Perf30 fixes wheel media keys that could respond once and then remain blocked when the head unit reuses event timestamps. It retains perf29's foreground picture refresh and the perf28 audio and wireless changes that the owner found free of audio stutter.
+## First connection
 
-[Download perf30](https://github.com/naojiren/diplay-wm/releases/tag/v0.2.17-wm-perf30-key-repeat) · [Release notes and validation](docs/WM_EX5_PERF30.md). The full CI command and 2,196 tests passed. Perf30 has not yet been installed or verified on the vehicle; this is a prerelease.
+1. Install and open WePlay on the head unit. Enable Bluetooth and Wi-Fi on the iPhone and pair it with the car.
+2. Select your paired iPhone in WePlay, tap **Connect phone**, and allow CarPlay on the iPhone when prompted.
+3. Select **Bluetooth** as the source in the car’s original music app. Start navigation in an app that supports a second map display.
 
-## Defaults and features
+| Connection | Setup |
+| --- | --- |
+| Wi-Fi Direct (default) | The head unit disconnects from regular Wi-Fi to create a direct network. The default is 5 GHz channel 44. Channels 36 and 157 on 5 GHz and 1 and 6 on 2.4 GHz are also available. |
+| Existing Wi-Fi / Same LAN | Connect both devices to the same Wi-Fi network. WePlay reads the current network without asking for its password. The router selects the channel. |
+| USB | Use a data-capable port and cable. Complete pairing and Android VPN authorization. If the firmware lacks the VPN approval screen, use wireless mode. |
 
-- Center display: 50% resolution, 18 fps. Instrument map: enabled, 100% resolution, 18 fps, aspect-preserving centering, 24% left and 5% bottom margins.
-- Both screens offer 12/18/24/30 fps; the center display retains additional higher values. The WM menus exclude 4/8 fps.
-- Wi-Fi Direct defaults to fixed 5 GHz channel 44, with channels 36/157 and 2.4 GHz 1/6 available. Same-LAN mode remains available and reads the head unit's current Wi-Fi without requiring a password. WM wireless uses IPv4.
-- Bluetooth is enabled when the app opens. Connection on open defaults to off. Optional boot launch and connection on open are available under Settings → Connection → Automatic connection. Select Wireless as the default connection mode and Wi-Fi Direct in connection setup. Cold-boot behavior depends on the head unit's BOOT_COMPLETED delivery; suspend/resume requires separate verification.
-- Head-unit microphone capture is restored. A bundled software Opus encoder is used when the system encoder is unavailable, and Siri playback uses a compatible audio usage on Android 6. The renamed Disable head-unit microphone experiment is off by default; enabling it cannot force the iPhone microphone and may prevent voice input.
+For automatic connection, open **Settings → Connection → Automatic connection**, enable both launch at startup and connect on open, then choose Wireless and Wi-Fi Direct. Startup depends on the Android boot-completed broadcast, which may not run when the car wakes from sleep.
 
-Updating earlier WM packages signed with the same key preserves pairing, display and network settings. Self-built APKs may use a different signing key. The existing car-marker vertical setting can be changed to Down 10% (about 46 pixels at the current cluster height); it applies after reconnection and is not a new default baked into perf30.
+## Displays
 
-## Compatibility and validation
+| Setting | Fresh installation of perf46 |
+| --- | --- |
+| Center display | Large CarPlay size, 60% resolution, 30 fps |
+| Instrument map | Enabled, 100% resolution, 18 fps |
+| Cluster margins | 29% on each side, 0% at the top and bottom |
 
-Minimum SDK 19 (Android 4.4); the primary physical target is the 2019 EX5 / Android 6.0.1 / TI DRA74x with a 32-bit ARMv7 system. The perf30 APK includes only ARMv7 and is about 12.85 MB. Removing unused architectures reduces download and storage size; it does not itself reduce video latency. Other head units remain unverified.
+Close any other app projecting to the cluster. Open **Settings → Advanced → CarPlay map on dashboard (experimental)**.
 
-The perf30 APK matches the validated build artifact. The full CI command passed: 2,196 unit tests and zero lint errors, including wheel-key timestamp reuse and duplicate event coverage. Vehicle testing of perf30 is pending. See [perf30 details](docs/WM_EX5_PERF30.md).
+- **Size** — Set each margin from 0% to 30% in 1% steps and tap **Save**. WePlay scales the map to the full panel and crops the center to the selected area. Reduce the side margins for a wider map.
+- **Position** — Drag the blue box under **Move projection area**. Releasing it saves the position. The map content center defaults to 30 pixels lower within the frame. The navigation app determines the final marker position.
+- **Preview** — Disconnect CarPlay and run the 15-second instrument test pattern. **Reset instrument display area** restores the default margins and position. Reconnect CarPlay to apply changes.
 
-USB depends on firmware driver compatibility and the Android VPN authorization component. Wi-Fi Direct can disconnect the head unit from ordinary Wi-Fi. For Same LAN, connect both devices to the same router; if setup stalls, reconnect the iPhone's Wi-Fi.
+## Audio, Siri and media keys
 
-## Build and provenance
+These options are under **Settings → Advanced**. Reconnect CarPlay after changing them.
+
+| Option | Default | Behavior |
+| --- | --- | --- |
+| Play audio through car Bluetooth | On | The iPhone and car handle audio routing. Turn this off to use CarPlay audio. |
+| Disable head-unit microphone | On | WePlay stops recording. Bluetooth hands-free input remains available, and the iPhone and car select the microphone. |
+| CarPlay hardware media keys | Off | The launcher handles media keys by default. Turn this on for WePlay to handle previous, next and play/pause. |
+
+## Online updates
+
+With internet access on the head unit, open **Settings → About → Online update**. The newest APK is selected by default. Choose a version and tap **Download and install**. WePlay shows downloaded bytes, total size and percentage, then verifies the package before Android asks for confirmation.
+
+Updates with the same package ID and signing certificate can be installed over an older version. Existing settings may differ from the defaults above. The updater blocks downgrades to a lower version code.
+
+If an older build lists releases but fails to download them, install perf46 manually using the link above. It bundles additional root certificates for Android 6 and validates HTTPS at every GitHub download redirect.
+
+## Troubleshooting
+
+| Symptom | What to try |
+| --- | --- |
+| Same LAN keeps retrying | Check that both devices use the same Wi-Fi network. Unlock the iPhone, toggle Wi-Fi in Settings and rejoin the network. |
+| Video works but sound is missing | Check the car’s Bluetooth connection and music source. If needed, turn off Bluetooth audio in WePlay and reconnect. |
+| Siri or ChatGPT cannot hear you | Switch to CarPlay audio, turn off **Disable head-unit microphone**, grant microphone access and reconnect. |
+| No instrument map | Check the selected display and run the test pattern with CarPlay disconnected. If it appears, check the navigation app’s display settings. |
+
+When [reporting an issue](https://github.com/naojiren/diplay-wm/issues), include the head-unit model, Android, iOS and WePlay versions, connection mode and steps to reproduce. Remove personal information from logs before sharing.
+
+## Public source and build
+
+The application source on `main` corresponds to **perf30**. Later releases updated the APK only. The source targets Android 4.4 (API 19) and newer. Compatibility with other vehicles and firmware varies.
 
 See [build instructions](docs/BUILD.md). Public source excludes runtime identity inputs, APK signing keys and user pairing data. A source-only ARMv7 build is available with `./gradlew :mobile:assembleDebug`; a standalone build requires explicit authentication input. Add `-PwmUniversalAbis=true` for a four-architecture build or x86 emulator instrumentation.
+
+## Credits and licensing
 
 Based on [DiPlay Legacy Android](https://github.com/programmerguohuajing/DiPlay-Legacy-Android), [DiPlay](https://github.com/shihabal3amri/DiPlay) and [xcertplay](https://github.com/shilapi/xcertplay). GPL-3.0 receiver and AGPL-3.0-derived UI notices, as well as separate dependency/asset terms, are preserved in [LICENSE](LICENSE) and [third-party notices](docs/THIRD_PARTY_NOTICES.md).
 
